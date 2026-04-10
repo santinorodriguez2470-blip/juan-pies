@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>One Piece ULTRA GOD</title>
+
+<style>
+body {
+  background: black;
+  color: white;
+  text-align: center;
+  font-family: Arial;
+}
+
+h1 {
+  color: gold;
+  text-shadow: 0 0 15px gold;
+}
+
+button {
+  padding: 10px;
+  margin: 5px;
+  border-radius: 10px;
+  border: none;
+  background: gold;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+input {
+  padding: 10px;
+  border-radius: 10px;
+  border: none;
+}
+
+img {
+  max-width: 40%;
+  border-radius: 15px;
+  margin: 10px;
+}
+
+#stats {
+  margin-top: 10px;
+  font-size: 18px;
+}
+
+.glow {
+  animation: glow 1s infinite alternate;
+}
+
+@keyframes glow {
+  from { box-shadow: 0 0 10px yellow; }
+  to { box-shadow: 0 0 30px red; }
+}
+</style>
+</head>
+
+<body>
+
+<h1>🏴‍☠️ ONE PIECE ULTRA GOD</h1>
+
+<input id="busqueda" placeholder="Luffy, Zoro...">
+<button onclick="buscar()">🔍 Buscar</button>
+<button onclick="guardar()">❤️ Guardar</button>
+<button onclick="pelear()">⚔️ Pelear</button>
+<button onclick="toggleMusica()">🎵 Música</button>
+
+<div id="stats"></div>
+
+<br>
+
+<img id="player">
+<img id="enemy">
+
+<h2>🎴 Colección</h2>
+<div id="coleccion"></div>
+
+<audio id="musica" loop>
+<source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3">
+</audio>
+
+<script>
+const player = document.getElementById("player");
+const enemy = document.getElementById("enemy");
+const input = document.getElementById("busqueda");
+const coleccionDiv = document.getElementById("coleccion");
+const statsDiv = document.getElementById("stats");
+const musica = document.getElementById("musica");
+
+let nivel = parseInt(localStorage.getItem("nivel")) || 1;
+let victorias = parseInt(localStorage.getItem("victorias")) || 0;
+let coleccion = JSON.parse(localStorage.getItem("coleccion")) || [];
+
+// buscar personaje
+function buscar(){
+  fetch("https://api.jikan.moe/v4/characters?q=" + (input.value || "luffy"))
+    .then(r=>r.json())
+    .then(data=>{
+      player.src = data.data[0].images.jpg.image_url;
+      efecto(player);
+    });
+}
+
+// enemigo random
+function enemigoRandom(){
+  fetch("https://api.jikan.moe/v4/characters?q=one%20piece")
+    .then(r=>r.json())
+    .then(data=>{
+      const rand = Math.floor(Math.random()*data.data.length);
+      enemy.src = data.data[rand].images.jpg.image_url;
+      efecto(enemy);
+    });
+}
+
+// efecto energía
+function efecto(img){
+  img.classList.add("glow");
+  setTimeout(()=>img.classList.remove("glow"),1000);
+}
+
+// pelear
+function pelear(){
+  enemigoRandom();
+
+  setTimeout(()=>{
+    let poderPlayer = Math.random()*nivel;
+    let poderEnemy = Math.random()*nivel;
+
+    if(poderPlayer > poderEnemy){
+      victorias++;
+      if(victorias % 3 === 0) nivel++;
+      alert("🔥 GANASTE!");
+    } else {
+      alert("💀 PERDISTE!");
+    }
+
+    guardarDatos();
+    actualizarStats();
+  },1000);
+}
+
+// guardar
+function guardar(){
+  if(player.src){
+    coleccion.push(player.src);
+    guardarDatos();
+    mostrarColeccion();
+  }
+}
+
+function guardarDatos(){
+  localStorage.setItem("nivel", nivel);
+  localStorage.setItem("victorias", victorias);
+  localStorage.setItem("coleccion", JSON.stringify(coleccion));
+}
+
+function mostrarColeccion(){
+  coleccionDiv.innerHTML = "";
+  coleccion.forEach(src=>{
+    const i = document.createElement("img");
+    i.src = src;
+    i.style.width = "60px";
+    coleccionDiv.appendChild(i);
+  });
+}
+
+function actualizarStats(){
+  statsDiv.innerHTML = "🏆 Nivel: " + nivel + " | Victorias: " + victorias;
+}
+
+// música
+function toggleMusica(){
+  musica.paused ? musica.play() : musica.pause();
+}
+
+// iniciar
+buscar();
+mostrarColeccion();
+actualizarStats();
+</script>
+
+</body>
+</html>
